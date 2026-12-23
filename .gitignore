@@ -1,0 +1,8 @@
+# Database, secret key and evidence files live here. Never commit it.
+/data/
+
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env

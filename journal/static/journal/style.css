@@ -1,0 +1,81 @@
+:root {
+  --bg: #0f1216;
+  --panel: #171b21;
+  --line: #2a313b;
+  --text: #dde3ea;
+  --muted: #8b96a5;
+  --accent: #4fb3a1;
+  --danger: #e5646e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.55 system-ui, sans-serif;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+header form { margin: 0; }
+nav { display: flex; flex-wrap: wrap; gap: 1rem; flex: 1; }
+.brand { font-family: ui-monospace, monospace; font-weight: 700; }
+
+main { max-width: 1000px; margin: 0 auto; padding: 1.25rem; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+h2 { font-size: 1.1rem; margin: 1.75rem 0 0.5rem; }
+
+.muted { color: var(--muted); }
+.flash { border: 1px solid var(--accent); border-radius: 6px; padding: 0.5rem 0.75rem; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+}
+.narrow { max-width: 360px; margin: 3rem auto; }
+
+label { display: block; font-weight: 600; margin-bottom: 0.2rem; }
+
+input, select, textarea {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+textarea { font-family: ui-monospace, monospace; font-size: 0.9rem; }
+
+button, .button {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  background: var(--accent);
+  color: #06211d;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.danger { background: var(--danger); color: #2a0508; }
+button.link { background: none; color: var(--muted); padding: 0; font-weight: 400; }
+
+.helptext { display: block; color: var(--muted); font-size: 0.85rem; }
+.errorlist { color: var(--danger); margin: 0.25rem 0; padding-left: 1.1rem; }
