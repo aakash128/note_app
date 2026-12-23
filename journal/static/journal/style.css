@@ -96,3 +96,14 @@ pre {
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+
+.flash.error { border-color: var(--danger); }
+.table-wrap { overflow-x: auto; }
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.filters select { width: auto; }
+code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+
+.badge { display: inline-block; padding: 0.05rem 0.45rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.8rem; white-space: nowrap; }
+.result-vulnerable { color: var(--danger); border-color: var(--danger); }
+.result-safe { color: var(--accent); border-color: var(--accent); }
+.result-retest { color: #e8b54d; border-color: #e8b54d; }

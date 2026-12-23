@@ -34,4 +34,18 @@
       <pre>{{ target.rules }}</pre>
     </section>
   {% endif %}
+
+  <h2>Test log</h2>
+  <form method="post" class="card">
+    {% csrf_token %}
+    <div class="columns">
+      <div>{{ check_form.endpoint.as_field_group }}</div>
+      <div>{{ check_form.vuln_class.as_field_group }}</div>
+      <div>{{ check_form.result.as_field_group }}</div>
+    </div>
+    <p>{{ check_form.tried.as_field_group }}</p>
+    <p>{{ check_form.notes.as_field_group }}</p>
+    <button type="submit">Add entry</button>
+  </form>
+  {% include "journal/_check_table.html" with checks=target.checks.all %}
 {% endblock %}

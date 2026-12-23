@@ -1,0 +1,14 @@
+{% extends "journal/base.html" %}
+
+{% block title %}Test log{% endblock %}
+
+{% block content %}
+  <h1>Test log</h1>
+  <form method="get" class="filters">
+    {{ filter_form.target }}
+    {{ filter_form.vuln_class }}
+    {{ filter_form.result }}
+    <button type="submit">Filter</button>
+  </form>
+  {% include "journal/_check_table.html" with show_target=True %}
+{% endblock %}

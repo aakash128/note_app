@@ -12,6 +12,7 @@
     {% if user.is_authenticated %}
       <nav>
         <a href="{% url 'target_list' %}">Targets</a>
+        <a href="{% url 'check_list' %}">Test log</a>
       </nav>
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
@@ -21,7 +22,7 @@
   </header>
   <main>
     {% for message in messages %}
-      <p class="flash">{{ message }}</p>
+      <p class="flash {{ message.tags }}">{{ message }}</p>
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
