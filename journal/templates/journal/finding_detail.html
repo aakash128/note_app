@@ -1,4 +1,5 @@
 {% extends "journal/base.html" %}
+{% load markdown_tags %}
 
 {% block title %}{{ finding.title }}{% endblock %}
 
@@ -41,19 +42,19 @@
 
   {% if finding.summary %}
     <h2>Summary</h2>
-    <pre>{{ finding.summary }}</pre>
+    <div class="markdown">{{ finding.summary|markdown }}</div>
   {% endif %}
   {% if finding.steps %}
     <h2>Steps to reproduce</h2>
-    <pre>{{ finding.steps }}</pre>
+    <div class="markdown">{{ finding.steps|markdown }}</div>
   {% endif %}
   {% if finding.impact %}
     <h2>Impact</h2>
-    <pre>{{ finding.impact }}</pre>
+    <div class="markdown">{{ finding.impact|markdown }}</div>
   {% endif %}
   {% if finding.remediation %}
     <h2>Suggested fix</h2>
-    <pre>{{ finding.remediation }}</pre>
+    <div class="markdown">{{ finding.remediation|markdown }}</div>
   {% endif %}
 
   <h2>Evidence</h2>

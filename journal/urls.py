@@ -18,6 +18,11 @@ urlpatterns = [
     path("findings/<int:pk>/report/", views.finding_report, name="finding_report"),
     path("findings/<int:pk>/edit/", views.FindingUpdate.as_view(), name="finding_edit"),
     path("findings/<int:pk>/delete/", views.FindingDelete.as_view(), name="finding_delete"),
+    path("notes/", views.note_list, name="note_list"),
+    path("notes/new/", views.NoteCreate.as_view(), name="note_new"),
+    path("notes/<int:pk>/", views.note_detail, name="note_detail"),
+    path("notes/<int:pk>/edit/", views.NoteUpdate.as_view(), name="note_edit"),
+    path("notes/<int:pk>/delete/", views.NoteDelete.as_view(), name="note_delete"),
     path("evidence/<int:pk>/", views.evidence_file, name="evidence_file"),
     path("evidence/<int:pk>/delete/", views.EvidenceDelete.as_view(), name="evidence_delete"),
 ]

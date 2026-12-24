@@ -1,0 +1,25 @@
+{% extends "journal/base.html" %}
+{% load markdown_tags %}
+
+{% block title %}{{ note.title }}{% endblock %}
+
+{% block content %}
+  <div class="title-row">
+    <h1>{{ note.title }}</h1>
+    <span class="actions">
+      <a href="{% url 'note_edit' note.pk %}">Edit</a>
+      <a href="{% url 'note_delete' note.pk %}">Delete</a>
+    </span>
+  </div>
+  <div class="tags">
+    {% for tag in note.tags.all %}
+      <a class="badge" href="{% url 'note_list' %}?tag={{ tag.name|urlencode }}">{{ tag.name }}</a>
+    {% endfor %}
+  </div>
+  {% if note.source %}
+    <p class="muted">
+      Source: <a href="{{ note.source }}" target="_blank" rel="noopener noreferrer">{{ note.source }}</a>
+    </p>
+  {% endif %}
+  <div class="markdown card">{{ note.body|markdown }}</div>
+{% endblock %}

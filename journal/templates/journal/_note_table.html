@@ -1,0 +1,20 @@
+{% if notes %}
+  <div class="table-wrap">
+    <table>
+      <tr><th>Title</th><th>Tags</th><th>Updated</th></tr>
+      {% for note in notes %}
+        <tr>
+          <td><a href="{{ note.get_absolute_url }}">{{ note.title }}</a></td>
+          <td>
+            {% for tag in note.tags.all %}
+              <a class="badge" href="{% url 'note_list' %}?tag={{ tag.name|urlencode }}">{{ tag.name }}</a>
+            {% endfor %}
+          </td>
+          <td class="muted">{{ note.updated_at|date:"d M Y" }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  </div>
+{% else %}
+  <p class="muted">No notes yet.</p>
+{% endif %}

@@ -1,0 +1,22 @@
+{% extends "journal/base.html" %}
+
+{% block title %}Notes{% endblock %}
+
+{% block content %}
+  <div class="title-row">
+    <h1>Notes</h1>
+    <a class="button" href="{% url 'note_new' %}">New note</a>
+  </div>
+
+  {% if tags %}
+    <div class="tags">
+      <a class="badge {% if not active_tag %}active{% endif %}" href="{% url 'note_list' %}">all</a>
+      {% for tag in tags %}
+        <a class="badge {% if tag.name == active_tag %}active{% endif %}"
+           href="{% url 'note_list' %}?tag={{ tag.name|urlencode }}">{{ tag.name }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% include "journal/_note_table.html" %}
+{% endblock %}

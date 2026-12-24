@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
   <title>{% block title %}Home{% endblock %} | note_app</title>
   <link rel="stylesheet" href="{% static 'journal/style.css' %}">
 </head>
@@ -14,6 +15,7 @@
         <a href="{% url 'target_list' %}">Targets</a>
         <a href="{% url 'check_list' %}">Test log</a>
         <a href="{% url 'finding_list' %}">Findings</a>
+        <a href="{% url 'note_list' %}">Notes</a>
       </nav>
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}

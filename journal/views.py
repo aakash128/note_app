@@ -13,9 +13,10 @@ from .forms import (
     EvidenceForm,
     FindingFilterForm,
     FindingForm,
+    NoteForm,
     TargetForm,
 )
-from .models import Check, Evidence, Finding, Target
+from .models import Check, Evidence, Finding, Note, Tag, Target
 from .report import build_report
 
 
@@ -206,3 +207,44 @@ class EvidenceDelete(DeleteView):
 
     def get_success_url(self):
         return self.object.finding.get_absolute_url()
+
+
+# Learning notes
+
+
+def note_list(request):
+    tag = request.GET.get("tag", "")
+    notes = Note.objects.prefetch_related("tags")
+    if tag:
+        notes = notes.filter(tags__name=tag)
+    context = {
+        "notes": notes,
+        "active_tag": tag,
+        "tags": Tag.objects.filter(notes__isnull=False).distinct(),
+    }
+    return render(request, "journal/note_list.html", context)
+
+
+def note_detail(request, pk):
+    note = get_object_or_404(Note, pk=pk)
+    return render(request, "journal/note_detail.html", {"note": note})
+
+
+class NoteCreate(CreateView):
+    model = Note
+    form_class = NoteForm
+    template_name = "journal/form.html"
+    extra_context = {"heading": "New note"}
+
+
+class NoteUpdate(UpdateView):
+    model = Note
+    form_class = NoteForm
+    template_name = "journal/form.html"
+    extra_context = {"heading": "Edit note"}
+
+
+class NoteDelete(DeleteView):
+    model = Note
+    template_name = "journal/confirm_delete.html"
+    success_url = reverse_lazy("note_list")

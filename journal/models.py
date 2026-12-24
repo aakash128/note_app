@@ -165,3 +165,35 @@ class Evidence(models.Model):
 def remove_evidence_file(sender, instance, **kwargs):
     """Runs for single deletes and for cascades from a deleted finding."""
     transaction.on_commit(lambda: instance.file.delete(save=False))
+
+
+class Tag(models.Model):
+    name = models.CharField(max_length=40, unique=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class Note(models.Model):
+    """Something you learnt and want to find again."""
+
+    title = models.CharField(max_length=200)
+    body = models.TextField("note", help_text="Markdown works here.")
+    source = models.URLField(
+        "where you learnt it", blank=True, help_text="Write-up, room, video or docs link."
+    )
+    tags = models.ManyToManyField(Tag, blank=True, related_name="notes")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+
+    def __str__(self):
+        return self.title
+
+    def get_absolute_url(self):
+        return reverse("note_detail", args=[self.pk])
