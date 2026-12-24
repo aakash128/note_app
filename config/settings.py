@@ -26,7 +26,9 @@ SECRET_KEY = load_secret_key()
 DEBUG = os.environ.get("NOTEAPP_DEBUG") == "1"
 
 # Only answer to local names. This also blocks DNS rebinding.
-ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+# Prefer notes.localhost. Browsers share cookies between ports, so a lab app on
+# localhost:3000 would receive the session cookie of an app on localhost:8000.
+ALLOWED_HOSTS = ["notes.localhost", "127.0.0.1", "localhost"]
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -91,6 +93,9 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
 
+# Own cookie names, so another local Django project can't overwrite them.
+SESSION_COOKIE_NAME = "noteapp_sessionid"
+CSRF_COOKIE_NAME = "noteapp_csrftoken"
 SESSION_COOKIE_AGE = 60 * 60 * 12
 SESSION_COOKIE_SAMESITE = "Strict"
 CSRF_COOKIE_SAMESITE = "Strict"

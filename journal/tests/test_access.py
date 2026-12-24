@@ -12,6 +12,10 @@ class AccessTests(TestCase):
             response = self.client.get("/login/", headers={"host": "evil.example"})
         self.assertEqual(response.status_code, 400)
 
+    def test_notes_localhost_is_allowed(self):
+        response = self.client.get("/login/", headers={"host": "notes.localhost:8000"})
+        self.assertEqual(response.status_code, 200)
+
     def test_security_headers_are_set(self):
         response = self.client.get("/login/")
         self.assertIn("default-src 'self'", response["Content-Security-Policy"])
