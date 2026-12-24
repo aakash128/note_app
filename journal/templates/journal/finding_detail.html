@@ -1,0 +1,55 @@
+{% extends "journal/base.html" %}
+
+{% block title %}{{ finding.title }}{% endblock %}
+
+{% block content %}
+  <div class="title-row">
+    <h1>{{ finding.title }}</h1>
+    <span class="actions">
+      <a href="{% url 'finding_edit' finding.pk %}">Edit</a>
+      <a href="{% url 'finding_delete' finding.pk %}">Delete</a>
+    </span>
+  </div>
+  <p>
+    {% include "journal/_severity.html" %}
+    <span class="badge">{{ finding.get_status_display }}</span>
+  </p>
+
+  <section class="card">
+    <dl>
+      <dt>Target</dt>
+      <dd><a href="{{ finding.target.get_absolute_url }}">{{ finding.target.name }}</a></dd>
+      <dt>Class</dt>
+      <dd>{{ finding.get_vuln_class_display }}</dd>
+      {% if finding.endpoint %}
+        <dt>Endpoint</dt>
+        <dd><code>{{ finding.endpoint }}</code></dd>
+      {% endif %}
+      {% if finding.cvss_vector %}
+        <dt>CVSS</dt>
+        <dd><code>{{ finding.cvss_vector }}</code></dd>
+      {% endif %}
+      {% if finding.report_url %}
+        <dt>Report</dt>
+        <dd><a href="{{ finding.report_url }}" target="_blank" rel="noopener noreferrer">Open</a></dd>
+      {% endif %}
+    </dl>
+  </section>
+
+  {% if finding.summary %}
+    <h2>Summary</h2>
+    <pre>{{ finding.summary }}</pre>
+  {% endif %}
+  {% if finding.steps %}
+    <h2>Steps to reproduce</h2>
+    <pre>{{ finding.steps }}</pre>
+  {% endif %}
+  {% if finding.impact %}
+    <h2>Impact</h2>
+    <pre>{{ finding.impact }}</pre>
+  {% endif %}
+  {% if finding.remediation %}
+    <h2>Suggested fix</h2>
+    <pre>{{ finding.remediation }}</pre>
+  {% endif %}
+{% endblock %}

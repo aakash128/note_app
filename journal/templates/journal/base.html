@@ -13,6 +13,7 @@
       <nav>
         <a href="{% url 'target_list' %}">Targets</a>
         <a href="{% url 'check_list' %}">Test log</a>
+        <a href="{% url 'finding_list' %}">Findings</a>
       </nav>
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}

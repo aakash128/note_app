@@ -1,6 +1,8 @@
 from django import forms
+from django.core.exceptions import ValidationError
 
-from .models import Check, Target, VulnClass
+from . import cvss
+from .models import Check, Finding, Target, VulnClass
 
 
 class TargetForm(forms.ModelForm):
@@ -27,9 +29,65 @@ class CheckForm(forms.ModelForm):
         }
 
 
-class CheckFilterForm(forms.Form):
+class FindingForm(forms.ModelForm):
+    """Finding fields plus one dropdown for each CVSS base metric."""
+
+    class Meta:
+        model = Finding
+        fields = [
+            "target", "title", "vuln_class", "status", "endpoint",
+            "summary", "steps", "impact", "remediation", "report_url",
+        ]
+        widgets = {
+            "summary": forms.Textarea(attrs={"rows": 3}),
+            "steps": forms.Textarea(attrs={"rows": 10}),
+            "impact": forms.Textarea(attrs={"rows": 3}),
+            "remediation": forms.Textarea(attrs={"rows": 3}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        current = cvss.parse(self.instance.cvss_vector) if self.instance.cvss_vector else {}
+        for key, (label, options) in cvss.METRICS.items():
+            self.fields[f"cvss_{key}"] = forms.ChoiceField(
+                label=label,
+                required=False,
+                choices=[("", "Not set"), *((code, name) for code, (name, _) in options.items())],
+                initial=current.get(key, ""),
+            )
+
+    def clean(self):
+        data = super().clean()
+        picked = {key: data.get(f"cvss_{key}") for key in cvss.METRICS}
+        if all(picked.values()):
+            self.instance.cvss_vector = cvss.build(picked)
+        elif any(picked.values()):
+            raise ValidationError("Set all eight CVSS metrics, or leave them all on Not set.")
+        else:
+            self.instance.cvss_vector = ""
+        return data
+
+    # The template lays the form out in three blocks.
+    def main_fields(self):
+        return [self[name] for name in ("target", "title", "vuln_class", "status", "endpoint")]
+
+    def metric_fields(self):
+        return [self[f"cvss_{key}"] for key in cvss.METRICS]
+
+    def writeup_fields(self):
+        return [self[name] for name in ("summary", "steps", "impact", "remediation", "report_url")]
+
+
+class FilterForm(forms.Form):
     target = forms.ModelChoiceField(Target.objects.all(), required=False, empty_label="All targets")
     vuln_class = forms.ChoiceField(
         label="Class", required=False, choices=[("", "All classes"), *VulnClass.choices]
     )
+
+
+class CheckFilterForm(FilterForm):
     result = forms.ChoiceField(required=False, choices=[("", "Any result"), *Check.Result.choices])
+
+
+class FindingFilterForm(FilterForm):
+    status = forms.ChoiceField(required=False, choices=[("", "Any status"), *Finding.Status.choices])

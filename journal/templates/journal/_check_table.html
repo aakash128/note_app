@@ -25,6 +25,9 @@
           <td><span class="badge result-{{ check.result }}">{{ check.get_result_display }}</span></td>
           <td>
             <span class="actions">
+              {% if check.result == "vulnerable" %}
+                <a href="{% url 'finding_new' %}?check={{ check.pk }}">Write finding</a>
+              {% endif %}
               <a href="{% url 'check_edit' check.pk %}">Edit</a>
               <a href="{% url 'check_delete' check.pk %}">Delete</a>
             </span>

@@ -35,6 +35,12 @@
     </section>
   {% endif %}
 
+  <div class="title-row">
+    <h2>Findings</h2>
+    <a class="button" href="{% url 'finding_new' %}?target={{ target.pk }}">New finding</a>
+  </div>
+  {% include "journal/_finding_table.html" with findings=target.findings.all %}
+
   <h2>Test log</h2>
   <form method="post" class="card">
     {% csrf_token %}

@@ -1,5 +1,9 @@
+from decimal import Decimal
+
 from django.db import models
 from django.urls import reverse
+
+from . import cvss
 
 
 class Target(models.Model):
@@ -78,3 +82,56 @@ class Check(models.Model):
 
     def get_absolute_url(self):
         return self.target.get_absolute_url()
+
+
+class Finding(models.Model):
+    """A confirmed bug, written up so it can become a report."""
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        REPORTED = "reported", "Reported"
+        TRIAGED = "triaged", "Triaged"
+        RESOLVED = "resolved", "Resolved"
+        DUPLICATE = "duplicate", "Duplicate"
+        INFORMATIVE = "informative", "Informative"
+        NOT_APPLICABLE = "na", "Not applicable"
+
+    target = models.ForeignKey(Target, on_delete=models.PROTECT, related_name="findings")
+    title = models.CharField(
+        max_length=200,
+        help_text="Say what and where: IDOR in /api/orders exposes other users' invoices",
+    )
+    vuln_class = models.CharField("class", max_length=20, choices=VulnClass)
+    status = models.CharField(max_length=12, choices=Status, default=Status.DRAFT)
+    endpoint = models.CharField(max_length=500, blank=True)
+    cvss_vector = models.CharField(max_length=60, blank=True, editable=False)
+    cvss_score = models.DecimalField(
+        max_digits=3, decimal_places=1, null=True, blank=True, editable=False
+    )
+    summary = models.TextField(blank=True)
+    steps = models.TextField("steps to reproduce", blank=True)
+    impact = models.TextField(blank=True)
+    remediation = models.TextField("suggested fix", blank=True)
+    report_url = models.URLField("report link", blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = [models.F("cvss_score").desc(nulls_last=True), "-updated_at"]
+
+    def __str__(self):
+        return self.title
+
+    def get_absolute_url(self):
+        return reverse("finding_detail", args=[self.pk])
+
+    def save(self, *args, **kwargs):
+        # The score is always derived from the vector, never typed in.
+        self.cvss_score = (
+            Decimal(str(cvss.base_score(self.cvss_vector))) if self.cvss_vector else None
+        )
+        super().save(*args, **kwargs)
+
+    @property
+    def severity(self):
+        return cvss.severity(self.cvss_score)

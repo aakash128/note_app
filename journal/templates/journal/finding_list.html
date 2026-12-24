@@ -1,0 +1,17 @@
+{% extends "journal/base.html" %}
+
+{% block title %}Findings{% endblock %}
+
+{% block content %}
+  <div class="title-row">
+    <h1>Findings</h1>
+    <a class="button" href="{% url 'finding_new' %}">New finding</a>
+  </div>
+  <form method="get" class="filters">
+    {{ filter_form.target }}
+    {{ filter_form.vuln_class }}
+    {{ filter_form.status }}
+    <button type="submit">Filter</button>
+  </form>
+  {% include "journal/_finding_table.html" with show_target=True %}
+{% endblock %}

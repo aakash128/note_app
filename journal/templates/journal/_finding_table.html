@@ -1,0 +1,26 @@
+{% if findings %}
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>Severity</th>
+        <th>Title</th>
+        {% if show_target %}<th>Target</th>{% endif %}
+        <th>Status</th>
+        <th>Updated</th>
+      </tr>
+      {% for finding in findings %}
+        <tr>
+          <td>{% include "journal/_severity.html" %}</td>
+          <td><a href="{{ finding.get_absolute_url }}">{{ finding.title }}</a></td>
+          {% if show_target %}
+            <td><a href="{{ finding.target.get_absolute_url }}">{{ finding.target.name }}</a></td>
+          {% endif %}
+          <td>{{ finding.get_status_display }}</td>
+          <td class="muted">{{ finding.updated_at|date:"d M Y" }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  </div>
+{% else %}
+  <p class="muted">No findings yet.</p>
+{% endif %}
