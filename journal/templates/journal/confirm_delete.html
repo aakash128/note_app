@@ -7,6 +7,7 @@
     {% csrf_token %}
     <h1>Delete "{{ object }}"?</h1>
     <p>This can't be undone.</p>
+    {% if object.evidence.count %}<p>Attached evidence files are deleted too.</p>{% endif %}
     <button type="submit" class="danger">Delete</button>
     <a href="{{ object.get_absolute_url }}">Cancel</a>
   </form>

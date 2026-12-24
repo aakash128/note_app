@@ -52,4 +52,29 @@
     <h2>Suggested fix</h2>
     <pre>{{ finding.remediation }}</pre>
   {% endif %}
+
+  <h2>Evidence</h2>
+  {% for item in finding.evidence.all %}
+    <figure class="card">
+      <figcaption class="title-row">
+        <span>
+          <a href="{% url 'evidence_file' item.pk %}">{{ item.name }}</a>
+          {% if item.note %}<span class="muted">{{ item.note }}</span>{% endif %}
+        </span>
+        <a href="{% url 'evidence_delete' item.pk %}">Delete</a>
+      </figcaption>
+      <code class="muted">SHA-256 {{ item.sha256 }}</code>
+      {% if item.content_type %}
+        <img src="{% url 'evidence_file' item.pk %}" alt="{{ item.note|default:item.name }}">
+      {% endif %}
+    </figure>
+  {% empty %}
+    <p class="muted">No files attached.</p>
+  {% endfor %}
+  <form method="post" enctype="multipart/form-data" class="card">
+    {% csrf_token %}
+    <div class="field">{{ evidence_form.file.as_field_group }}</div>
+    <div class="field">{{ evidence_form.note.as_field_group }}</div>
+    <button type="submit">Attach file</button>
+  </form>
 {% endblock %}

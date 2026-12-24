@@ -1,11 +1,20 @@
 from django.contrib import messages
 from django.db.models import ProtectedError
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
-from .forms import CheckFilterForm, CheckForm, FindingFilterForm, FindingForm, TargetForm
-from .models import Check, Finding, Target
+from .files import image_type, sha256_of
+from .forms import (
+    CheckFilterForm,
+    CheckForm,
+    EvidenceForm,
+    FindingFilterForm,
+    FindingForm,
+    TargetForm,
+)
+from .models import Check, Evidence, Finding, Target
 
 
 def dashboard(request):
@@ -140,5 +149,48 @@ class FindingDelete(DeleteView):
 
 
 def finding_detail(request, pk):
+    """Finding page. Posting to it attaches an evidence file."""
     finding = get_object_or_404(Finding.objects.select_related("target"), pk=pk)
-    return render(request, "journal/finding_detail.html", {"finding": finding})
+    evidence_form = EvidenceForm(request.POST or None, request.FILES or None)
+    if evidence_form.is_valid():
+        upload = evidence_form.cleaned_data["file"]
+        head = upload.read(12)
+        Evidence.objects.create(
+            finding=finding,
+            file=upload,
+            name=upload.name[-200:],
+            note=evidence_form.cleaned_data["note"],
+            sha256=sha256_of(upload),
+            content_type=image_type(head) or "",
+        )
+        messages.success(request, "Evidence attached.")
+        return redirect(finding)
+    context = {"finding": finding, "evidence_form": evidence_form}
+    return render(request, "journal/finding_detail.html", context)
+
+
+# Evidence
+
+
+def evidence_file(request, pk):
+    """Images open in the browser. Everything else downloads, so an uploaded HTML
+    or SVG proof of concept never runs as part of this app."""
+    item = get_object_or_404(Evidence, pk=pk)
+    try:
+        handle = item.file.open("rb")
+    except FileNotFoundError:
+        raise Http404("The file is missing from the data folder.") from None
+    return FileResponse(
+        handle,
+        as_attachment=not item.content_type,
+        filename=item.name,
+        content_type=item.content_type or "application/octet-stream",
+    )
+
+
+class EvidenceDelete(DeleteView):
+    model = Evidence
+    template_name = "journal/confirm_delete.html"
+
+    def get_success_url(self):
+        return self.object.finding.get_absolute_url()

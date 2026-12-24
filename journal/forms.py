@@ -2,6 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 
 from . import cvss
+from .files import MAX_BYTES
 from .models import Check, Finding, Target, VulnClass
 
 
@@ -76,6 +77,17 @@ class FindingForm(forms.ModelForm):
 
     def writeup_fields(self):
         return [self[name] for name in ("summary", "steps", "impact", "remediation", "report_url")]
+
+
+class EvidenceForm(forms.Form):
+    file = forms.FileField()
+    note = forms.CharField(max_length=200, required=False, help_text="What this file proves.")
+
+    def clean_file(self):
+        upload = self.cleaned_data["file"]
+        if upload.size > MAX_BYTES:
+            raise ValidationError(f"Keep files under {MAX_BYTES // 1024 // 1024} MB.")
+        return upload
 
 
 class FilterForm(forms.Form):

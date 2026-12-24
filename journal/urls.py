@@ -17,4 +17,6 @@ urlpatterns = [
     path("findings/<int:pk>/", views.finding_detail, name="finding_detail"),
     path("findings/<int:pk>/edit/", views.FindingUpdate.as_view(), name="finding_edit"),
     path("findings/<int:pk>/delete/", views.FindingDelete.as_view(), name="finding_delete"),
+    path("evidence/<int:pk>/", views.evidence_file, name="evidence_file"),
+    path("evidence/<int:pk>/delete/", views.EvidenceDelete.as_view(), name="evidence_delete"),
 ]

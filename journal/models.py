@@ -1,9 +1,12 @@
 from decimal import Decimal
 
-from django.db import models
+from django.db import models, transaction
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.urls import reverse
 
 from . import cvss
+from .files import evidence_path
 
 
 class Target(models.Model):
@@ -135,3 +138,30 @@ class Finding(models.Model):
     @property
     def severity(self):
         return cvss.severity(self.cvss_score)
+
+
+class Evidence(models.Model):
+    finding = models.ForeignKey(Finding, on_delete=models.CASCADE, related_name="evidence")
+    file = models.FileField(upload_to=evidence_path)
+    name = models.CharField(max_length=200)
+    note = models.CharField(max_length=200, blank=True)
+    sha256 = models.CharField("SHA-256", max_length=64)
+    # Set only for images that are safe to display. Empty means download only.
+    content_type = models.CharField(max_length=20, blank=True)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["uploaded_at", "pk"]
+        verbose_name_plural = "evidence"
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return self.finding.get_absolute_url()
+
+
+@receiver(post_delete, sender=Evidence)
+def remove_evidence_file(sender, instance, **kwargs):
+    """Runs for single deletes and for cascades from a deleted finding."""
+    transaction.on_commit(lambda: instance.file.delete(save=False))

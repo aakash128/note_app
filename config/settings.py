@@ -75,6 +75,12 @@ DATABASES = {
     }
 }
 
+# Evidence uploads. There is no media URL route: files are only served by a view
+# that checks your login.
+MEDIA_ROOT = DATA_DIR
+FILE_UPLOAD_PERMISSIONS = 0o600
+FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o700
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
