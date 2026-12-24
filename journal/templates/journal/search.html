@@ -1,0 +1,31 @@
+{% extends "journal/base.html" %}
+
+{% block title %}Search{% endblock %}
+
+{% block content %}
+  <h1>Search</h1>
+  {% if not query %}
+    <p class="muted">Type a word, endpoint, payload or tag in the search box.</p>
+  {% elif not targets and not findings and not checks and not notes %}
+    <p class="muted">Nothing matches "{{ query }}".</p>
+  {% else %}
+    {% if targets %}
+      <h2>Targets</h2>
+      <ul>
+        {% for target in targets %}<li><a href="{{ target.get_absolute_url }}">{{ target.name }}</a></li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% if findings %}
+      <h2>Findings</h2>
+      {% include "journal/_finding_table.html" with show_target=True %}
+    {% endif %}
+    {% if checks %}
+      <h2>Test log</h2>
+      {% include "journal/_check_table.html" with show_target=True %}
+    {% endif %}
+    {% if notes %}
+      <h2>Notes</h2>
+      {% include "journal/_note_table.html" %}
+    {% endif %}
+  {% endif %}
+{% endblock %}

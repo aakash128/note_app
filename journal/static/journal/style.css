@@ -135,3 +135,8 @@ figure img { display: block; max-width: 100%; margin-top: 0.6rem; border: 1px so
 
 .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 1rem; }
 .badge.active { border-color: var(--accent); }
+
+header input[type="search"] { width: 13rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+.stats .card { display: block; color: var(--text); margin: 0; }
+.stats strong { display: block; font-size: 1.8rem; line-height: 1.2; }

@@ -1,6 +1,34 @@
 {% extends "journal/base.html" %}
 
 {% block content %}
-  <h1>Dashboard</h1>
-  <p class="muted">Nothing here yet.</p>
+  <div class="title-row">
+    <h1>Dashboard</h1>
+    <span class="actions">
+      <a class="button" href="{% url 'note_new' %}">New note</a>
+      <a class="button" href="{% url 'finding_new' %}">New finding</a>
+    </span>
+  </div>
+
+  <div class="stats">
+    {% for label, count, route in stats %}
+      <a class="card" href="{% url route %}"><strong>{{ count }}</strong>{{ label }}</a>
+    {% endfor %}
+  </div>
+
+  <h2>Still to report</h2>
+  {% if drafts %}
+    {% include "journal/_finding_table.html" with findings=drafts show_target=True %}
+  {% else %}
+    <p class="muted">No drafts waiting.</p>
+  {% endif %}
+
+  <h2>Needs another look</h2>
+  {% if retest %}
+    {% include "journal/_check_table.html" with checks=retest show_target=True %}
+  {% else %}
+    <p class="muted">Nothing waiting for a retest.</p>
+  {% endif %}
+
+  <h2>Recent notes</h2>
+  {% include "journal/_note_table.html" %}
 {% endblock %}

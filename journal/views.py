@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, Q
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -21,7 +21,47 @@ from .report import build_report
 
 
 def dashboard(request):
-    return render(request, "journal/dashboard.html")
+    context = {
+        "stats": [
+            ("Targets", Target.objects.count(), "target_list"),
+            ("Log entries", Check.objects.count(), "check_list"),
+            ("Findings", Finding.objects.count(), "finding_list"),
+            ("Notes", Note.objects.count(), "note_list"),
+        ],
+        "drafts": Finding.objects.filter(status=Finding.Status.DRAFT).select_related("target")[:10],
+        "retest": Check.objects.filter(result=Check.Result.RETEST).select_related("target")[:10],
+        "notes": Note.objects.prefetch_related("tags")[:5],
+    }
+    return render(request, "journal/dashboard.html", context)
+
+
+def matching(query, *fields):
+    """A filter that matches the text in any of the given fields."""
+    condition = Q()
+    for field in fields:
+        condition |= Q(**{f"{field}__icontains": query})
+    return condition
+
+
+def search(request):
+    query = request.GET.get("q", "").strip()
+    context = {"query": query}
+    if query:
+        same_class = Q(vuln_class__iexact=query)  # so "ssrf" or "xss" finds by class too
+        context.update(
+            targets=Target.objects.filter(matching(query, "name", "in_scope", "out_of_scope", "rules")),
+            findings=Finding.objects.filter(
+                matching(query, "title", "endpoint", "summary", "steps", "impact", "remediation")
+                | same_class
+            ).select_related("target"),
+            checks=Check.objects.filter(
+                matching(query, "endpoint", "tried", "notes") | same_class
+            ).select_related("target"),
+            notes=Note.objects.filter(matching(query, "title", "body", "tags__name"))
+            .distinct()
+            .prefetch_related("tags"),
+        )
+    return render(request, "journal/search.html", context)
 
 
 def filter_by(queryset, form):

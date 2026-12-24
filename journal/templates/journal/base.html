@@ -17,6 +17,9 @@
         <a href="{% url 'finding_list' %}">Findings</a>
         <a href="{% url 'note_list' %}">Notes</a>
       </nav>
+      <form method="get" action="{% url 'search' %}" role="search">
+        <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search" aria-label="Search">
+      </form>
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
         <button type="submit" class="link">Log out</button>
