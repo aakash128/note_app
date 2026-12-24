@@ -80,7 +80,10 @@ button.link { background: none; color: var(--muted); padding: 0; font-weight: 40
 .helptext { display: block; color: var(--muted); font-size: 0.85rem; }
 .errorlist { color: var(--danger); margin: 0.25rem 0; padding-left: 1.1rem; }
 
-.title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+.title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.title-row h1, .title-row h2 { margin: 0; }
+.title-row.section { margin: 1.75rem 0 0.5rem; }
+figcaption.title-row { margin-bottom: 0; }
 .actions { display: inline-flex; gap: 0.9rem; align-items: center; }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
 .card { margin-bottom: 1rem; }
@@ -96,6 +99,10 @@ pre {
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+/* Keep long text readable in narrow windows. The table scrolls sideways instead. */
+.table-wrap td.endpoint { min-width: 11rem; }
+.table-wrap td.wide { min-width: 15rem; }
+.table-wrap td.muted { white-space: nowrap; }
 
 .flash.error { border-color: var(--danger); }
 .table-wrap { overflow-x: auto; }

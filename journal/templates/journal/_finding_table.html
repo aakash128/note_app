@@ -11,7 +11,7 @@
       {% for finding in findings %}
         <tr>
           <td>{% include "journal/_severity.html" %}</td>
-          <td><a href="{{ finding.get_absolute_url }}">{{ finding.title }}</a></td>
+          <td class="wide"><a href="{{ finding.get_absolute_url }}">{{ finding.title }}</a></td>
           {% if show_target %}
             <td><a href="{{ finding.target.get_absolute_url }}">{{ finding.target.name }}</a></td>
           {% endif %}

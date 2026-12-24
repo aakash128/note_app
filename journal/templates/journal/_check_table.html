@@ -16,9 +16,9 @@
           {% if show_target %}
             <td><a href="{{ check.target.get_absolute_url }}">{{ check.target.name }}</a></td>
           {% endif %}
-          <td><code>{{ check.endpoint|default:"-" }}</code></td>
+          <td class="endpoint"><code>{{ check.endpoint|default:"-" }}</code></td>
           <td>{{ check.get_vuln_class_display }}</td>
-          <td>
+          <td class="wide">
             <pre>{{ check.tried }}</pre>
             {% if check.notes %}<div class="muted">{{ check.notes }}</div>{% endif %}
           </td>
