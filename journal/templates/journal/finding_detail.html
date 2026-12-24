@@ -6,6 +6,8 @@
   <div class="title-row">
     <h1>{{ finding.title }}</h1>
     <span class="actions">
+      <a class="button" href="{% url 'finding_report' finding.pk %}">Export report</a>
+      <a href="{% url 'finding_report' finding.pk %}?raw=1">Unmasked</a>
       <a href="{% url 'finding_edit' finding.pk %}">Edit</a>
       <a href="{% url 'finding_delete' finding.pk %}">Delete</a>
     </span>
@@ -14,6 +16,7 @@
     {% include "journal/_severity.html" %}
     <span class="badge">{{ finding.get_status_display }}</span>
   </p>
+  <p class="muted">The export masks cookies, tokens and keys. Read it before you send it.</p>
 
   <section class="card">
     <dl>

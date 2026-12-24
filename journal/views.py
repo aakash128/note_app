@@ -1,8 +1,9 @@
 from django.contrib import messages
 from django.db.models import ProtectedError
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
+from django.utils.text import slugify
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from .files import image_type, sha256_of
@@ -15,6 +16,7 @@ from .forms import (
     TargetForm,
 )
 from .models import Check, Evidence, Finding, Target
+from .report import build_report
 
 
 def dashboard(request):
@@ -167,6 +169,16 @@ def finding_detail(request, pk):
         return redirect(finding)
     context = {"finding": finding, "evidence_form": evidence_form}
     return render(request, "journal/finding_detail.html", context)
+
+
+def finding_report(request, pk):
+    """Download the finding as Markdown. Secrets are masked unless ?raw=1."""
+    finding = get_object_or_404(Finding.objects.select_related("target"), pk=pk)
+    text = build_report(finding, mask=request.GET.get("raw") != "1")
+    filename = f"{slugify(finding.title)[:60] or 'finding'}-{finding.pk}.md"
+    response = HttpResponse(text, content_type="text/markdown; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
 
 
 # Evidence
